@@ -1,0 +1,8 @@
+
+.CharacterContainer {
+    display:flex;
+    flex-direction: row;
+    gap:24px;
+    padding: 6px;
+}
+

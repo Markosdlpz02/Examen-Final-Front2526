@@ -1,66 +1,85 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+import api from "@/api/api";
+import { ResultCharactersT } from "@/types/RickYMorty";
+import { useEffect, useState } from "react";
+import CharacterCard from "./components/CharacterCard";
+import Paginador from "./components/Paginador";
 
-export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+const HomePage = () => {
+
+  const [characters, setCharacters] = useState<ResultCharactersT | null> (null)
+  const [loading, setLoading] = useState<boolean> (true);
+  const [page, setPage] = useState(1);
+  const [error, setError] = useState<string>("");
+  const [searchName, setSearchName] = useState<string>("");
+  const [inputSearchName, setInputSearchName] = useState<string>("");
+
+  const fetchCharactersByName = () => {
+    try{
+      api.get(`/character/?name=${searchName}`).then((response) => {
+        setCharacters(response.data)
+      }).finally(() => {
+        setLoading(false);
+      })
+
+    }catch(e){
+      console.log(e);
+      setError("No se ha podido cargar el personaje");
+    }
+  }
+
+  const fetchCharacters = () => {
+    
+    try{
+      api.get(`/character?page=${page}`).then((response) => {
+      setCharacters(response.data)
+    }).finally (() => {
+      setLoading(false);
+    })
+    }catch(e){
+      console.log(e);
+      setError("No se ha podido cargar el personaje");
+    }
+  }
+
+  useEffect(() => {
+    fetchCharacters()
+  }, [page])
+
+  useEffect(() => {
+    fetchCharactersByName()
+  }, [searchName])
+
+  if(loading){
+    <h1>Loading...</h1>
+  }
+
+  if (error) {
+    return <h1>{error}</h1>;
+  }
+
+  if (!characters) {
+    return <h1>No se ha encontrado ningun personaje</h1>;
+  }
+
+  return(
+    <div>
+      <div>
+        <input placeholder="Busca un personaje" value={inputSearchName} onChange={(e) => {
+          setInputSearchName(e.target.value);
+        }}></input>
+        <button onClick={() => {
+          setSearchName(inputSearchName);
+          setPage(1);
+        }}>
+          Buscar
+        </button>
+      </div>
+      {characters && characters.results.map((e)=>(<CharacterCard key={e.id} character={e}/>))}
+      <Paginador next={!!characters?.info.next} prev={!!characters?.info.prev} page={page} setPage={(e)=>{setPage(e);}}/>
     </div>
-  );
+  )
 }
+
+export default HomePage;

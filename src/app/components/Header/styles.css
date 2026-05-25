@@ -1,0 +1,28 @@
+.Header {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    background-color: black;
+    color: white;
+    padding: 20px;
+    width: 100%;
+}
+
+.HeaderLinks {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+}
+
+.HeaderLinks a {
+    color: white;
+    text-decoration: none;
+    background-color: gray;
+    padding: 10px;
+    border-radius: 5px;
+}
+
+.HeaderLinks a:hover {
+    background-color: darkgray;
+}
